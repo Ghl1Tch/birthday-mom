@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>С днём рождения, мама</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; font-family: Arial, sans-serif; color: white; text-align: center; background: radial-gradient(circle at 20% 20%, #ffb6d9, transparent 35%), radial-gradient(circle at 80% 80%, #9b7cff, transparent 40%), linear-gradient(135deg, #ff6f91, #8b5cf6); }
+    .container { width: 92%; max-width: 650px; margin: auto; padding: 40px 0 80px; }
+    #start { min-height: 90vh; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+    #message { display: none; }
+    .gift { font-size: 90px; animation: float 2s infinite ease-in-out; }
+    h1 { font-size: clamp(35px, 10vw, 60px); margin: 15px 0; text-shadow: 0 5px 20px rgba(0,0,0,.25); }
+    h2 { font-size: 30px; }
+    p { font-size: 19px; line-height: 1.7; }
+    button { border: 0; padding: 16px 30px; margin: 12px; border-radius: 50px; background: white; color: #d94d8b; font-size: 18px; font-weight: bold; cursor: pointer; box-shadow: 0 10px 30px rgba(0,0,0,.2); }
+    button:active { transform: scale(.94); }
+    .photo { display: block; width: 230px; height: 230px; object-fit: cover; margin: 25px auto; border-radius: 50%; border: 7px solid white; box-shadow: 0 10px 40px rgba(0,0,0,.3); }
+    .cake-svg { display: block; width: 300px; max-width: 90vw; height: auto; margin: 25px auto; }
+    .letter { margin-top: 35px; padding: 30px 25px; background: rgba(255,255,255,.18); backdrop-filter: blur(15px); border: 1px solid rgba(255,255,255,.3); border-radius: 30px; }
+    .flame { transform-origin: center bottom; animation: flame .5s infinite alternate; }
+    .confetti { position: fixed; top: -20px; z-index: 2; pointer-events: none; animation: fall 4s linear forwards; }
+    @keyframes float { 50% { transform: translateY(-15px) rotate(3deg); } }
+    @keyframes flame { to { transform: scale(1.25); } }
+    @keyframes fall { to { transform: translateY(110vh) rotate(720deg); opacity: 0; } }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section id="start">
+      <div class="gift">🎁</div>
+      <h1>Для самой лучшей мамы ❤️</h1>
+      <p>У меня для тебя кое-что особенное...</p>
+      <button type="button" id="openGift">Открыть подарок 🎁</button>
+    </section>
+    <section id="message">
+      <h1>🎉 С ДНЁМ РОЖДЕНИЯ! 🎉</h1>
+      <p>25 августа 1992 — 25 августа 2026</p>
+      <h2>❤️ 34 года ❤️</h2>
+      <img class="photo" src="photo1717060270.jpeg" alt="Мама">
+      <svg class="cake-svg" viewBox="0 0 300 230" xmlns="http://www.w3.org/2000/svg" aria-label="Праздничный торт">
+        <rect x="75" y="35" width="15" height="50" rx="4" fill="white" />
+        <rect x="142" y="25" width="15" height="60" rx="4" fill="white" />
+        <rect x="210" y="35" width="15" height="50" rx="4" fill="white" />
+        <g class="flame" fill="#FFD166"><ellipse cx="82" cy="27" rx="9" ry="14" /><ellipse cx="149" cy="17" rx="9" ry="14" /><ellipse cx="217" cy="27" rx="9" ry="14" /></g>
+        <rect x="45" y="85" width="210" height="55" rx="15" fill="#FF8FB8" />
+        <ellipse cx="150" cy="88" rx="105" ry="20" fill="#FFF5FA" />
+        <rect x="30" y="130" width="240" height="70" rx="18" fill="#8B4513" />
+        <ellipse cx="150" cy="132" rx="120" ry="20" fill="#FFF5FA" />
+        <g fill="#FF365C"><circle cx="75" cy="115" r="8" /><circle cx="150" cy="110" r="8" /><circle cx="225" cy="115" r="8" /></g>
+        <text x="150" y="172" text-anchor="middle" fill="white" font-size="20" font-weight="bold">МАМЕ ❤️</text>
+      </svg>
+      <div class="letter">
+        <h2>💌 Для тебя</h2>
+        <p>Мама, поздравляю тебя с днём рождения!</p>
+        <p>Желаю тебе счастья, здоровья, добра и любви.</p>
+        <p>❤️ С любовью, твой сын ❤️</p>
+      </div>
+      <button type="button" id="musicButton">🎵 Happy Birthday</button>
+      <p id="musicStatus">Нажми кнопку, чтобы включить музыку 🎵</p>
+    </section>
+  </main>
+  <script>
+    const start = document.getElementById('start');
+    const message = document.getElementById('message');
+    const status = document.getElementById('musicStatus');
+    document.getElementById('openGift').addEventListener('click', () => {
+      start.style.display = 'none';
+      message.style.display = 'block';
+      for (let index = 0; index < 24; index += 1) {
+        const item = document.createElement('span');
+        item.className = 'confetti';
+        item.textContent = index % 2 ? '✨' : '🎉';
+        item.style.left = `${Math.random() * 100}vw`;
+        document.body.appendChild(item);
+        item.addEventListener('animationend', () => item.remove());
+      }
+    });
+    let audioContext;
+    let musicTimer;
+    let musicPlaying = false;
+    document.getElementById('musicButton').addEventListener('click', () => {
+      if (!audioContext) audioContext = new AudioContext();
+      if (musicPlaying) { clearInterval(musicTimer); musicPlaying = false; status.textContent = 'Музыка выключена'; return; }
+      const notes = [261.63, 261.63, 293.66, 261.63, 349.23, 329.63];
+      let noteIndex = 0;
+      const playNote = () => {
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        oscillator.frequency.value = notes[noteIndex % notes.length];
+        gain.gain.setValueAtTime(.08, audioContext.currentTime);
+        gain.gain.exponentialRampToValueAtTime(.001, audioContext.currentTime + .35);
+        oscillator.connect(gain).connect(audioContext.destination);
+        oscillator.start();
+        oscillator.stop(audioContext.currentTime + .35);
+        noteIndex += 1;
+      };
+      playNote();
+      musicTimer = setInterval(playNote, 450);
+      musicPlaying = true;
+      status.textContent = 'Музыка играет';
+    });
+  </script>
+</body>
+</html>
